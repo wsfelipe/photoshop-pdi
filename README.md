@@ -1,7 +1,7 @@
 # Photoshop PDI
 ## Universidade Feevale - 2º Semestre 2026
 
-Aplicativo web para processamento digital de imagens, construído com React. O projeto permite carregar uma imagem, aplicar transformações geométricas e filtros, visualizar o resultado e exportar a imagem processada.
+Aplicativo web para processamento digital de imagens, construído com React. O projeto permite carregar uma imagem, aplicar transformações, filtros, operações morfológicas e análises de características, visualizar o resultado e exportar a imagem processada.
 
 ---
 
@@ -10,17 +10,31 @@ Aplicativo web para processamento digital de imagens, construído com React. O p
 As funções abaixo já estão presentes no projeto e acessíveis pela interface:
 
 ### Transformações geométricas
-- `transladar` — desloca a imagem em X e Y
-- `rotacionar` — gira a imagem em torno do centro
-- `espelhar` — espelha horizontal ou verticalmente
-- `aumentar` — amplia a imagem por escala
-- `diminuir` — reduz a imagem por escala
+- `transladar` - desloca a imagem em X e Y
+- `rotacionar` - gira a imagem em torno do centro
+- `espelhar` - espelha horizontal ou verticalmente
+- `aumentar` - amplia a imagem por escala
+- `diminuir` - reduz a imagem por escala
 
 ### Filtros
-- `grayscale` — converte imagem para tons de cinza
-- `passaBaixa` — aplica suavização por média local
-- `passaAlta` — realça bordas e detalhes
-- `threshold` — binariza a imagem por limiar
+- `grayscale` - converte imagem para tons de cinza
+- `passaBaixa` - aplica suavização por média local
+- `passaAlta` - realça bordas e detalhes
+- `threshold` - binariza a imagem por limiar
+
+### Morfologia matemática
+- `dilatacao` - expande regiões claras usando um elemento estruturante
+- `erosao` - reduz regiões claras usando um elemento estruturante
+- `abertura` - aplica erosão seguida de dilatação
+- `fechamento` - aplica dilatação seguida de erosão
+- `holt` - afina regiões claras pelo método implementado no projeto
+
+### Extração de características
+- Inspeção de porcas - conta componentes e mede área/perímetros de furos
+- Reconhecimento de dígitos - estima um algarismo de 0 a 9 e sua paridade por comparação de padrões
+- Controle de comprimidos - mede área, perímetro e circularidade, sinalizando formas irregulares
+- Contagem de círculos e quadrados - classifica formas por descritores geométricos
+- Análise de ferrugem em folhas - estima área afetada e aplica os limites de classificação do desafio
 
 ### Arquivos principais
 - `src/functions/transformacoes/transladar/transladar.js`
@@ -32,6 +46,15 @@ As funções abaixo já estão presentes no projeto e acessíveis pela interface
 - `src/functions/filtros/passabaixa/passaBaixa.js`
 - `src/functions/filtros/passaalta/passaAlta.js`
 - `src/functions/filtros/threshold/threshold.js`
+- `src/functions/morfologia/dilatacao/dilatacao.js`
+- `src/functions/morfologia/erosao/erosao.js`
+- `src/functions/morfologia/abertura/abertura.js`
+- `src/functions/morfologia/fechamento/fechamento.js`
+- `src/functions/morfologia/afinamento/holt.js`
+- `src/functions/morfologia/elementoEstruturante.js`
+- `src/functions/caracteristicas/analysisUtils.js`
+- `src/functions/caracteristicas/analyzers.js`
+- `src/functions/caracteristicas/CaracteristicasMenu.jsx`
 
 ---
 
@@ -48,12 +71,24 @@ photoshop-pdi/
 │   │   │   ├── passaalta/
 │   │   │   ├── passabaixa/
 │   │   │   └── threshold/
-│   │   └── transformacoes/
-│   │       ├── aumentar/
-│   │       ├── diminuir/
-│   │       ├── espelhar/
-│   │       ├── rotacionar/
-│   │       └── transladar/
+│   │   ├── caracteristicas/
+│   │   │   ├── analysisUtils.js
+│   │   │   ├── analyzers.js
+│   │   │   └── CaracteristicasMenu.jsx
+│   │   ├── morfologia/
+│   │   │   ├── abertura/
+│   │   │   ├── afinamento/
+│   │   │   ├── dilatacao/
+│   │   │   ├── erosao/
+│   │   │   └── fechamento/
+│   │   ├── transformacoes/
+│   │   │   ├── aumentar/
+│   │   │   ├── diminuir/
+│   │   │   ├── espelhar/
+│   │   │   ├── rotacionar/
+│   │   │   └── transladar/
+│   │   └── utils/
+│   │       └── convolution.js
 │   ├── menus/
 │   ├── styles/
 │   ├── App.jsx
@@ -91,7 +126,7 @@ http://localhost:5173
 
 ---
 
-## Function Documentation
+## Documentação das funções
 
 ### 1. Transladar
 
@@ -280,62 +315,104 @@ export function threshold(image, value = 128)
 
 ---
 
-## Funcionalidades em desenvolvimento
+### 10. Dilatação
 
-As operações abaixo ainda não foram implementadas no projeto, mas já estão previstas para evolução do sistema:
+**Arquivo:** `src/functions/morfologia/dilatacao/dilatacao.js`
 
+**Descrição:** expande as regiões claras da imagem binária. O elemento estruturante padrão é 3×3 com conectividade 8.
+
+**Assinatura:**
 ```javascript
-// Dilatação
-// export function dilatacao(image, kernelSize = 3) {
-//   // Aplicar operação morfológica de dilatação
-//   // Expandir regiões brancas da imagem
-//   // Retornar imagem processada
-// }
-
-// Erosão
-// export function erosao(image, kernelSize = 3) {
-//   // Aplicar operação morfológica de erosão
-//   // Reduzir regiões brancas da imagem
-//   // Retornar imagem processada
-// }
-
-// Abertura
-// export function abertura(image, kernelSize = 3) {
-//   // Aplicar erosão seguida de dilatação
-//   // Remover pequenos objetos
-//   // Retornar resultado final
-// }
-
-// Fechamento
-// export function fechamento(image, kernelSize = 3) {
-//   // Aplicar dilatação seguida de erosão
-//   // Preencher pequenos buracos
-//   // Retornar resultado final
-// }
-
-// Afinamento
-// export function afinamento(image) {
-//   // Reduzir objetos à estrutura esquelética
-//   // Preservar conectividade
-//   // Retornar imagem afinada
-// }
+export function dilatacao(image, tamanho = 3, conexoes = 8)
 ```
+
+**Parâmetros:** `image` (Canvas, ImageData ou HTMLImageElement), `tamanho` (dimensão do elemento estruturante) e `conexoes` (4 ou 8).
+
+**Retorno:** `Canvas` com a imagem dilatada.
+
+---
+
+### 11. Erosão
+
+**Arquivo:** `src/functions/morfologia/erosao/erosao.js`
+
+**Descrição:** reduz as regiões claras da imagem binária usando um elemento estruturante 3×3 com conectividade 8 por padrão.
+
+**Assinatura:**
+```javascript
+export function erosao(image, tamanho = 3, conexoes = 8)
+```
+
+**Parâmetros:** `image` (Canvas, ImageData ou HTMLImageElement), `tamanho` (dimensão do elemento estruturante) e `conexoes` (4 ou 8).
+
+**Retorno:** `Canvas` com a imagem erodida.
+
+---
+
+### 12. Abertura
+
+**Arquivo:** `src/functions/morfologia/abertura/abertura.js`
+
+**Descrição:** aplica erosão seguida de dilatação, usando o mesmo elemento estruturante nas duas operações.
+
+**Assinatura:**
+```javascript
+export function abertura(image, tamanho = 3, conexoes = 8)
+```
+
+**Parâmetros:** `image` (Canvas, ImageData ou HTMLImageElement), `tamanho` (dimensão do elemento estruturante) e `conexoes` (4 ou 8).
+
+**Retorno:** `Canvas` com o resultado da abertura.
+
+---
+
+### 13. Fechamento
+
+**Arquivo:** `src/functions/morfologia/fechamento/fechamento.js`
+
+**Descrição:** aplica dilatação seguida de erosão, usando o mesmo elemento estruturante nas duas operações.
+
+**Assinatura:**
+```javascript
+export function fechamento(image, tamanho = 3, conexoes = 8)
+```
+
+**Parâmetros:** `image` (Canvas, ImageData ou HTMLImageElement), `tamanho` (dimensão do elemento estruturante) e `conexoes` (4 ou 8).
+
+**Retorno:** `Canvas` com o resultado do fechamento.
+
+---
+
+### 14. Afinamento (Holt)
+
+**Arquivo:** `src/functions/morfologia/afinamento/holt.js`
+
+**Descrição:** binariza a entrada com limiar médio de intensidade 128 e remove pixels de regiões claras iterativamente conforme o algoritmo implementado.
+
+**Assinatura:**
+```javascript
+export function holt(image)
+```
+
+**Parâmetros:** `image` (Canvas, ImageData ou HTMLImageElement).
+
+**Retorno:** `Canvas` binário com o resultado do afinamento.
+
+---
+
+### Elementos estruturantes
+
+**Arquivo:** `src/functions/morfologia/elementoEstruturante.js`
+
+`criarElemento(tamanho = 3, conexoes = 8)` cria uma matriz para uso nas operações morfológicas. O módulo também exporta `ELEMENTOS`, com elementos predefinidos 3×3 e 5×5 para conectividades 4 e 8.
 
 ---
 
 ## Observações
 
-- A interface atual contempla as operações já desenvolvidas em `src/App.jsx` e no menu de ferramentas.
+- A interface integra transformações geométricas, filtros, operações morfológicas e os cinco menus de extração de características.
 - O sistema foi pensado em módulos para facilitar a expansão de novos filtros e transformações.
 - A exportação da imagem processada é feita diretamente pelo navegador após a edição.
-
----
-
-## Observações finais
-
-- O projeto está em fase de desenvolvimento prático de processamento digital de imagens.
-- A estrutura está organizada por módulos para facilitar a expansão futura.
-- As operações atuais já estão integradas à interface e funcionando na aplicação.
 
 ---
 
@@ -348,4 +425,4 @@ Felipe Wiebke Schons
 **Curso:** Processamento Digital de Imagens
 **Instituição:** Universidade Feevale
 **Semestre:** 2º semestre de 2026
-**Versão:** 1.2.0
+**Versão:** 1.3.0
