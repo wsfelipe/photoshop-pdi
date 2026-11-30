@@ -26,6 +26,10 @@ export const menuItems = {
     'Afinamento'
   ],
   caracteristicas: [
-    'DESAFIO'
+    'Inspeção de porcas',
+    'Reconhecimento de dígitos',
+    'Controle de comprimidos',
+    'Contagem de círculos e quadrados',
+    'Análise de ferrugem em folhas',
   ]
 };

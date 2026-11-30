@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import Header from './components/Header';
 import MenuBar from './components/MenuBar';
 import MainContent from './components/MainContent';
@@ -17,6 +17,7 @@ import ErosaoMenu from './functions/morfologia/erosao/ErosaoMenu';
 import AberturaMenu from './functions/morfologia/abertura/AberturaMenu';
 import FechamentoMenu from './functions/morfologia/fechamento/FechamentoMenu';
 import AfinamentoMenu from './functions/morfologia/afinamento/AfinamentoMenu';
+import CaracteristicasMenu from './functions/caracteristicas/CaracteristicasMenu';
 import { styles } from './styles/appStyles';
 
 const getCenteredPanelPosition = () => {
@@ -114,7 +115,7 @@ export default function App() {
         saveSelectedImage();
         break;
       case 'Sobre':
-        showToast('Photoshop PDI - Versão 1.2.0');
+        showToast('Photoshop PDI - Versão 1.3.0');
         break;
       case 'Sair':
         showToast('Saindo do aplicativo...');
@@ -220,9 +221,23 @@ export default function App() {
         }
         setActiveTool('afinamento');
         break;
-      case 'DESAFIO':
-        setActiveTool(null);
-        showToast(`${item} em desenvolvimento.`);
+      case 'Inspeção de porcas':
+      case 'Reconhecimento de dígitos':
+      case 'Controle de comprimidos':
+      case 'Contagem de círculos e quadrados':
+      case 'Análise de ferrugem em folhas':
+        if (!currentImage) {
+          showToast('Selecione uma imagem antes de iniciar a análise.');
+          return;
+        }
+        setActiveTool({
+          'Inspeção de porcas': 'porcas',
+          'Reconhecimento de dígitos': 'digitos',
+          'Controle de comprimidos': 'comprimidos',
+          'Contagem de círculos e quadrados': 'formas',
+          'Análise de ferrugem em folhas': 'folhas',
+        }[item]);
+        break;
       default:
         break;
     }
@@ -508,6 +523,27 @@ export default function App() {
             onPreview={handlePreviewImage}
             onProcessar={handleProcessedImage}
             onClose={closeActiveTool}
+          />
+        </DraggableToolPanel>
+      )}
+
+      {['porcas', 'digitos', 'comprimidos', 'formas', 'folhas'].includes(activeTool) && currentImage && (
+        <DraggableToolPanel
+          title={{
+            porcas: 'Inspeção de porcas',
+            digitos: 'Reconhecimento de dígitos',
+            comprimidos: 'Controle de comprimidos',
+            formas: 'Contagem de círculos e quadrados',
+            folhas: 'Análise de ferrugem em folhas',
+          }[activeTool]}
+          initialPosition={panelPosition}
+          onPositionChange={setPanelPosition}
+          onClose={closeActiveTool}
+        >
+          <CaracteristicasMenu
+            mode={activeTool}
+            initialImageSrc={currentImage}
+            onPreview={handlePreviewImage}
           />
         </DraggableToolPanel>
       )}
